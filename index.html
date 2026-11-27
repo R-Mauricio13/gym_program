@@ -82,6 +82,18 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .cue .ed{margin-left:auto;color:var(--dim);font-size:13px}
 .cuein{width:100%;min-height:44px;background:var(--s1);border:1px solid var(--acc);border-radius:10px;padding:0 12px;margin-top:10px;font-size:16px}
 .note{font-size:12.5px;line-height:1.45;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 16px}.note p{margin:0}.note p+p{margin-top:8px}.note b{color:var(--ink);font-weight:550}
+.tchip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #7cc4ff66;background:var(--acc2);color:var(--acc);font-family:var(--mono);font-size:13px}
+.tchip i{font-style:normal;color:var(--mute);font-size:11px}
+.tdet{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;color:var(--mute);margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--s1)}
+.tdet b{font-family:var(--mono);color:var(--acc);font-weight:500}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 12px}
+.wr{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:9px 4px;border-top:1px solid var(--line)}
+.wr:first-child{border-top:0;padding-top:2px}
+.wr .k,.wr .pc{font-family:var(--mono);color:var(--dim);font-size:13px}
+.wr b{font-family:var(--mono);font-weight:600;font-size:20px;letter-spacing:-.02em}
+.wr b small{font-size:12px;color:var(--dim);font-weight:500}
+.wr span:last-child{font-family:var(--mono);color:var(--mute);white-space:nowrap}
+.wu .sh{margin-bottom:6px}
 .tools{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
 .tool{min-height:40px;padding:0 14px;border-radius:10px;font-weight:500;background:var(--s1);border:1px solid var(--line);font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .tool small{color:var(--mute)}
@@ -122,7 +134,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .opt .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);flex:none}
 .opt[aria-checked=true] .rd{border:6px solid var(--acc)}
 .opt b{display:block;font-weight:550}.opt small{color:var(--mute);font-size:13px}
-.field{width:100%;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px}
+.field{width:100%;appearance:none;color:var(--ink);min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px}
 textarea.field{min-height:110px;padding:12px;resize:vertical;font-size:13px}
 /* history & progress */
 .sess summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
@@ -270,6 +282,30 @@ const doneIn=(b,w)=>{const m={};for(const se of S.sessions)if(se.block==b&&se.we
 function curWeek(){for(let w=1;w<=WEEKS;w++)if(Object.keys(doneIn(S.block,w)).length<PROGRAM.length)return w;return WEEKS+1}
 let selWeek=null;
 
+/* ---------- CSV export, laid out like RJ_Program.xlsx ---------- */
+const SHEET_H={1:'Set + Rep + Tempo',3:'2 warm ups sets 50%x8 reps, 80%x2-4 reps',4:'2 working sets 100% 5-7 reps, 85% 5-7 reps',5:'-Use this rep range if you’re comfortable with the',6:'movement already',8:'2 working sets 100% 6-8  85% 8-12 reps',9:'-Use this rep range if you have a hard time with',10:'feeling the movement to work on form',12:'Tempo = 2-1-0-1',13:'2 second eccentric',14:'1 second pause',15:'0 concentric move weight as fast as possible',16:'1 second hold, focus on bracing/breathing'};
+function buildCSV(block){
+  const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const out=[];
+  for(const day of PROGRAM){
+    const per=day.id[0]=='l'?10:9;let r=0;const rows=[];
+    const add=cells=>{r++;rows.push([...cells,'',SHEET_H[r]||''])};
+    for(let w=1;w<=WEEKS;w++){
+      const se=S.sessions.filter(x=>x.block==block&&x.week==w&&x.dayId==day.id).sort((a,b)=>a.date<b.date?-1:1).at(-1);
+      add(['Week '+w,'','','','','']);
+      add(['Exercise','Top Set','Set 1 Reps','Backdown','Set 2 Reps','Cues']);
+      for(const sl of day.slots){
+        const en=se&&se.entries.find(e=>e.slot==sl.id);const ex=en?en.ex:choice(sl);
+        add([ex,en?en.top.w:'',en?en.top.r:'',en?en.back.w:'',en?en.back.r:'',cueOf(ex,sl)]);
+      }
+      while(r%per)add(['','','','','','']);
+    }
+    out.push(`${day.name} (block ${block})`,...rows.map(c=>c.map(q).join(',')),'');
+  }
+  return '﻿'+out.join('\r\n');
+}
+function dl(name,text,type){try{const u=URL.createObjectURL(new Blob([text],{type}));const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return true}catch(e){return false}}
+
 /* ---------- sheet ---------- */
 const sheet=html=>{$('#shp').innerHTML=html;$('#sh').classList.add('on')};
 const shclose=()=>$('#sh').classList.remove('on');
@@ -365,6 +401,9 @@ V.more=()=>`<h1>Plan</h1><p class="sub">Your exercise picks stick until you chan
    <div class="set-row"><div>Units<br><small class="muted">Backdown rounds to ${step()} ${S.unit}</small></div><div class="seg" style="width:140px"><button data-act="unit" data-u="lb" aria-pressed="${S.unit=='lb'}">lb</button><button data-act="unit" data-u="kg" aria-pressed="${S.unit=='kg'}">kg</button></div></div>
    <div class="set-row"><div>Block ${S.block}<br><small class="muted">Week ${Math.min(curWeek(),4)}${curWeek()>WEEKS?' · complete':''}</small></div><button class="btn sm" data-act="newblockask">New block</button></div>
   </div>
+  <h3>Export</h3>
+  <div class="card"><p class="muted" style="margin:0 0 12px;font-size:14px">A CSV laid out like your original spreadsheet: Upper 1, Lower 1, Upper 2, Lower 2, each with weeks 1–4, filled in with what you logged. Opens in Excel, Numbers or Google Sheets.</p>
+   <div class="row">${S.block>1?`<select class="field" id="csvb" aria-label="Block to export">${Array.from({length:S.block},(_,i)=>`<option value="${i+1}" ${i+1==S.block?'selected':''}>Block ${i+1}</option>`).join('')}</select>`:''}<button class="btn pri" data-act="csv">Export to CSV</button></div></div>
   <h3>Backup</h3>
   <div class="card"><p class="muted" style="margin:0 0 12px;font-size:14px">Your data lives only in this browser. Export a backup now and then, especially before switching phones.</p>
    <div class="row"><button class="btn sm" data-act="export">Download</button><button class="btn sm" data-act="copy">Copy</button><button class="btn sm" data-act="import">Import</button></div></div>
@@ -381,6 +420,9 @@ function render(){
 window.addEventListener('hashchange',render);
 
 /* ---------- workout ---------- */
+let tempoOpen=false;
+const wuHTML=w=>!(+w)?`<p class="dim" style="margin:2px 4px 4px;font-size:14px">Enter your top set weight below and your warm-ups fill in here.</p>`:
+  [[1,.5,'× 8'],[2,.8,'× 2–4']].map(([k,pc,r])=>`<div class="wr"><span class="k">W${k}</span><span class="pc">${pc*100}%</span><b>${fw(rnd(w*pc))} <small>${S.unit}</small></b><span>${r}</span></div>`).join('');
 const logged=en=>en&&((en.top&&en.top.r!=='')||(en.back&&en.back.r!==''));
 function mkEntry(sl,skipId){
   const ex=choice(sl),t=target(ex,'top',skipId),b=target(ex,'back',skipId);
@@ -402,11 +444,13 @@ function panel(i){
    <div class="step"><button data-act="inc" data-p="${part}.r" data-d="-1" aria-label="Fewer reps">−</button><label><input inputmode="numeric" data-f="${part}.r" data-s="${sl.id}" value="${esc(en[part].r)}" placeholder="0" data-last="${ph}" aria-label="${part=='top'?'Set 1':'Set 2'} reps"><small>reps</small></label><button data-act="inc" data-p="${part}.r" data-d="1" aria-label="More reps">+</button></div></div>`;
   const tline=(t,part)=>`<div class="tg"><span>${esc(t.note)}</span>${t.w!==''&&part=='top'&&+en.top.w!==+t.w?`<button data-act="usetgt">Use last weight</button>`:''}</div>`;
   return `<section class="panel" data-i="${i}"><div class="pin">
+   <div class="ptop"><button class="tchip" data-act="tempo" aria-expanded="${tempoOpen}">Tempo 2-1-0-1 <i>${tempoOpen?'hide':'what’s this'}</i></button><span class="slot" style="margin:0">${esc(sl.label)} · ${i+1}/${day.slots.length}</span></div>
+   ${tempoOpen?`<div class="tdet" style="margin:-4px 0 14px"><b>2</b><span>second eccentric (lowering)</span><b>1</b><span>second pause</span><b>0</b><span>concentric: move the weight as fast as possible</span><b>1</b><span>second hold, focus on bracing/breathing</span></div>`:''}
    <div class="note"><p><b>2 working sets 100% 5–7 reps, 85% 5–7 reps</b><br>Use this rep range if you’re comfortable with the movement already</p><p><b>2 working sets 100% 6–8, 85% 8–12 reps</b><br>Use this rep range if you have a hard time with feeling the movement to work on form</p></div>
-   <p class="slot">${esc(sl.label)} · ${i+1} of ${day.slots.length}</p>
    <h2>${esc(ex)}</h2>
    <button class="cue" data-act="cue" data-s="${sl.id}"><span>${esc(cueOf(ex,sl))}</span><span class="ed">Edit</span></button>
    <div class="tools">${optsOf(sl).length>1?`<button class="tool" data-act="swap" data-s="${sl.id}">⇄ Swap <small>${optsOf(sl).length-1} more</small></button>`:''}</div>
+   <div class="set wu"><div class="sh"><b>Warm-up · from your top set</b><span>suggested</span></div><div class="wus">${wuHTML(en.top.w)}</div></div>
    <div class="set"><div class="sh"><b>Top set · Set 1 reps</b><span>${last&&last.top&&last.top.r?`Last ${fw(last.top.w)} × ${last.top.r}`:'No history yet'}</span></div>${io('top',tt.r)}${tline(tt,'top')}</div>
    <div class="set"><div class="sh"><b>Backdown 85% · Set 2 reps</b><span>${last&&last.back&&last.back.r?`Last ${fw(last.back.w)} × ${last.back.r}`:''}</span></div>${io('back',bt.r)}${tline(bt,'back')}</div>
   </div></section>`;
@@ -475,6 +519,7 @@ document.addEventListener('input',e=>{
   const en=S.draft.entries[t.dataset.s],[p,k]=t.dataset.f.split('.');
   const v=t.value.replace(',','.').replace(/[^\d.]/g,'');en[p][k]=v===''?'':v;
   if(p=='back'&&k=='w')en.bEd=true;
+  if(p=='top'&&k=='w'){const wu=t.closest('.panel').querySelector('.wus');if(wu)wu.innerHTML=wuHTML(en.top.w)}
   if(p=='top'&&k=='w'&&!en.bEd){en.back.w=v===''?'':rnd(+v*BACK);const bi=t.closest('.panel').querySelector('[data-f="back.w"]');if(bi)bi.value=en.back.w}
   save();
 });
@@ -509,6 +554,7 @@ document.addEventListener('click',e=>{
   else if(a=='pick')pick(b.dataset.s,b.dataset.o);
   else if(a=='addopt'){const v=$('#newopt').value.trim();if(!v)return;const l=S.custom[b.dataset.s]=S.custom[b.dataset.s]||[];if(!optsOf(slotOf(b.dataset.s)).includes(v))l.push(v);pick(b.dataset.s,v)}
   else if(a=='cue')cueEdit(b);
+  else if(a=='tempo'){tempoOpen=!tempoOpen;const N=dayOf(d.dayId).slots.length;for(let i=0;i<N;i++)repaint(i)}
   else if(a=='shclose')shclose();
   else if(a=='edit'){const se=S.sessions.find(x=>x.id==b.dataset.id);shclose();startDay(se.dayId,se.week,se)}
   else if(a=='del'){if(armed!==b){armed=b;b.textContent='Tap again to delete';return}S.sessions=S.sessions.filter(x=>x.id!=b.dataset.id);save();render();toast('Session deleted')}
@@ -518,6 +564,7 @@ document.addEventListener('click',e=>{
     if(a=='newblockask'&&armed!==b){armed=b;b.textContent='Tap to confirm';return}
     S.block++;selWeek=null;save();location.hash='train';render();toast(`Block ${S.block} started`)}
   else if(a=='unit'){S.unit=b.dataset.u;save();render()}
+  else if(a=='csv'){const bl=+($('#csvb')?.value||S.block);toast(dl(`RJ_Program-block${bl}-${new Date().toISOString().slice(0,10)}.csv`,buildCSV(bl),'text/csv;charset=utf-8')?'CSV exported':'Download blocked here')}
   else if(a=='export'){try{const bl=new Blob([JSON.stringify(S)],{type:'application/json'});const u=URL.createObjectURL(bl);const l=document.createElement('a');l.href=u;l.download=`rj-program-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Backup downloaded')}catch(err){toast('Download blocked here, use Copy')}}
   else if(a=='copy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Backup copied'),()=>sheet(`<h2 style="font-size:20px">Copy your backup</h2><textarea class="field" readonly>${esc(JSON.stringify(S))}</textarea>`))}
   else if(a=='import')sheet(`<h2 style="font-size:20px">Import a backup</h2><p class="sub" style="font-size:14px">This replaces everything currently in the app.</p><div class="list" style="margin-top:14px"><button class="btn" data-act="pickfile">Choose backup file</button><textarea class="field" id="paste" placeholder="…or paste backup text here"></textarea><button class="btn pri" data-act="dopaste">Import pasted text</button></div>`);
