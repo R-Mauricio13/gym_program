@@ -167,6 +167,8 @@ textarea.field{min-height:110px;padding:12px;resize:vertical;font-size:13px}
 .sess b{font-weight:600}
 .sess .ln{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .sess .ln span{white-space:nowrap;color:var(--mute)}
+.sess .ln{align-items:center}.sess .ln>div{flex:1}
+.hpl{flex:none;width:36px;height:36px;margin:-6px 0 -6px 4px;border-radius:9px;border:1px solid var(--line);color:var(--acc);font-size:15px;display:grid;place-items:center}span.hpl{border:0}
 .search{margin:18px 0 12px}
 .exl button{display:flex;justify-content:space-between;align-items:baseline;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);gap:12px;min-height:52px}
 .exl button span{color:var(--mute);font-size:14px;white-space:nowrap}
@@ -406,7 +408,7 @@ V.history=()=>{
   const ss=[...S.sessions].sort((a,b)=>a.date<b.date?1:-1);
   if(!ss.length)return `<h1>History</h1><div class="empty">No workouts yet.<br>Finish a session and it shows up here.</div>`;
   return `<h1>History</h1><p class="sub">${ss.length} session${ss.length>1?'s':''}</p><div class="list" style="margin-top:18px">${ss.map(se=>`<details class="card sess"><summary><div><b>${esc(dayOf(se.dayId)?.name||se.dayId)}</b> <span class="muted">· B${se.block} W${se.week}</span></div><span class="muted num">${dfmt(se.date,{weekday:'short',month:'short',day:'numeric'})}</span></summary>
-   <div style="margin-top:10px">${se.entries.map(en=>`<div class="ln"><div>${esc(en.ex)}</div><span class="num">${en.top&&en.top.r?fw(en.top.w)+'×'+en.top.r:'—'} · ${en.back&&en.back.r?fw(en.back.w)+'×'+en.back.r:'—'}</span></div>`).join('')}</div>
+   <div style="margin-top:10px">${se.entries.map((en,k)=>`<div class="ln"><div>${esc(en.ex)}</div><span class="num">${en.top&&en.top.r?fw(en.top.w)+'×'+en.top.r:'—'} · ${en.back&&en.back.r?fw(en.back.w)+'×'+en.back.r:'—'}</span>${en.top&&+en.top.w?`<button class="hpl" data-act="hpl" data-id="${se.id}" data-k="${k}" aria-label="Plates for ${esc(en.ex)}">◎</button>`:'<span class="hpl"></span>'}</div>`).join('')}</div>
    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="edit" data-id="${se.id}">Edit</button><button class="btn sm warn" data-act="del" data-id="${se.id}">Delete</button></div></details>`).join('')}</div>`;
 };
 let selEx=null,exQ='',plSel=null;
@@ -527,6 +529,8 @@ function plView(ex,w,saved){
   <div class="pcs" style="text-align:left;margin:0 0 4px">${esc(sum)}${r.left>.01?` · ${fw(r.left)} ${S.unit} can’t be made with plates`:''}${r.under?` · less than the bar/sled`:''}</div>
   <p class="dim" style="font-size:12.5px;margin:0">${esc(how)}</p>`;
 }
+
+function plSheet(ex,x,tag){sheet(`<h2 style="font-size:20px">${fw(x.top.w)} ${S.unit} on the bar</h2><p class="sub" style="font-size:14px;margin-bottom:10px">${esc(ex)} · ${dfmt(x.date,{weekday:'short',month:'short',day:'numeric'})}${tag}</p>${plView(ex,x.top.w,x.pl)}<button class="btn" style="margin-top:16px" data-act="shclose">Close</button>`)}
 
 /* ---------- weigh-ins ---------- */
 let wRange='1m',wAll=false;
@@ -732,8 +736,9 @@ document.addEventListener('click',e=>{
   else if(a=='shclose')shclose();
   else if(a=='edit'){const se=S.sessions.find(x=>x.id==b.dataset.id);shclose();startDay(se.dayId,se.week,se)}
   else if(a=='del'){if(armed!==b){armed=b;b.textContent='Tap again to delete';return}S.sessions=S.sessions.filter(x=>x.id!=b.dataset.id);save();render();toast('Session deleted')}
+  else if(a=='hpl'){const se=S.sessions.find(x=>x.id==b.dataset.id),en=se&&se.entries[+b.dataset.k];if(en)plSheet(en.ex,{...en,date:se.date},'')}
   else if(a=='plsel'){const map=[];for(const se of S.sessions)for(const en of se.entries)if(en.ex==selEx&&en.top&&en.top.r)map.push({...en,date:se.date});map.sort((a,b)=>a.date<b.date?-1:1);const x=map[+b.dataset.i];if(!x)return;
-    sheet(`<h2 style="font-size:20px">${fw(x.top.w)} ${S.unit} on the bar</h2><p class="sub" style="font-size:14px;margin-bottom:10px">${esc(selEx)} · ${dfmt(x.date,{weekday:'short',month:'short',day:'numeric'})}${+b.dataset.i==map.length-1?' · latest':''}</p>${plView(selEx,x.top.w,x.pl)}<button class="btn" style="margin-top:16px" data-act="shclose">Close</button>`)}
+    plSheet(selEx,x,+b.dataset.i==map.length-1?' · latest':'')}
   else if(a=='ex'){selEx=b.dataset.ex;plSel=null;render();scrollTo({top:0,behavior:'smooth'})}
   else if(a=='go'){location.hash=b.dataset.v}
   else if(a=='newblock'||a=='newblockask'){
