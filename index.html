@@ -93,7 +93,11 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .wr b{font-family:var(--mono);font-weight:600;font-size:20px;letter-spacing:-.02em}
 .wr b small{font-size:12px;color:var(--dim);font-weight:500}
 .wr span:last-child{font-family:var(--mono);color:var(--mute);white-space:nowrap}
-.wu .sh{margin-bottom:6px}
+.wu .sh{margin-bottom:6px;align-items:center}
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:36px;font-size:12px;color:var(--mute);font-family:var(--mono)}
+.sw .tr{width:36px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .15s}
+.sw .kn{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:transform .15s}
+.sw[aria-checked=true]{color:var(--acc)}.sw[aria-checked=true] .tr{background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc)}.sw[aria-checked=true] .kn{transform:translateX(14px);background:var(--acc)}
 .wpl{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-left:36px;margin-top:2px;min-height:30px}
 .wpl .sleeve{display:flex;align-items:center;gap:2px;flex:none;min-width:44px;height:30px;padding-right:8px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 3px no-repeat}
 .wpl .sleeve::before{content:"";width:6px;height:12px;border-radius:2px;background:var(--dim);margin-right:2px}
@@ -492,7 +496,7 @@ window.addEventListener('hashchange',render);
 const PLATES=()=>S.unit=='kg'?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5];
 let pc=null;
 const pcTotal=()=>Math.round((pc.base+pc.stack.reduce((a,b)=>a+b,0)*(pc.both?2:1))*100)/100;
-function pcSave(){(S.plates=S.plates||{})[pc.ex]={base:pc.base,both:pc.both,stack:pc.stack};save();const inp=document.querySelector(`#track [data-f="top.w"][data-s="${pc.slot}"]`),wu=inp&&inp.closest('.panel').querySelector('.wus');if(wu&&S.draft)wu.innerHTML=wuHTML(S.draft.entries[pc.slot].top.w,pc.ex)}
+function pcSave(){(S.plates=S.plates||{})[pc.ex]={...(S.plates[pc.ex]||{}),base:pc.base,both:pc.both,stack:pc.stack};save();const inp=document.querySelector(`#track [data-f="top.w"][data-s="${pc.slot}"]`),wu=inp&&inp.closest('.panel').querySelector('.wus');if(wu&&S.draft)wu.innerHTML=wuHTML(S.draft.entries[pc.slot].top.w,pc.ex)}
 function pcOpen(slId){
   const ex=S.draft.entries[slId].ex,m=(S.plates||{})[ex]||{};
   pc={slot:slId,ex,base:m.base??0,both:m.both??true,stack:[...(m.stack||[])]};pcDraw();
@@ -591,6 +595,8 @@ function drawWeigh(){
 
 /* ---------- workout ---------- */
 let tempoOpen=false;
+const PLATE_DEFAULT=new Set(['Hack squat','Leg press','Single leg leg press','Smith machine squat','Barbell squat','Incline Smith bench press','Smith machine bench press','Bench press','Incline bench press','Smith machine shoulder press','Plate loaded shoulder press','T-bar row','Barbell row','RDL','Hip thrusts','Stiff leg deadlift','Barbell curl','Standing calf raise']);
+const usesPlates=ex=>{const m=(S.plates||{})[ex];return m&&m.on!=null?m.on:(PLATE_DEFAULT.has(ex)||!!(m&&m.stack&&m.stack.length))};
 const miniPl=(ex,w)=>{
   const r=platesFor(ex,+w),mx=PLATES()[0];
   if(r.under)return `<div class="wpl"><small>Less than the ${fw(r.base)} ${S.unit} bar/sled</small></div>`;
@@ -599,9 +605,9 @@ const miniPl=(ex,w)=>{
 };
 const wuHTML=(w,ex)=>{
   if(!(+w))return `<p class="dim" style="margin:2px 4px 4px;font-size:14px">Enter your top set weight below and your warm-ups fill in here.</p>`;
-  const m=(S.plates||{})[ex]||{},base=m.base??0,both=m.both??true;
-  return [[1,.5,'× 8'],[2,.8,'× 2–4']].map(([k,pc,r])=>{const ww=rnd(w*pc);return `<div class="wr"><span class="k">W${k}</span><span class="pc">${pc*100}%</span><b>${fw(ww)} <small>${S.unit}</small></b><span>${r}</span>${miniPl(ex,ww)}</div>`}).join('')
-   +`<p class="dim" style="font-size:12px;margin:8px 4px 2px">Plates: ${both?'both sides':'one side'}, ${base?fw(base)+' '+S.unit+' bar/sled':'no bar'} · change in the plate calculator</p>`;
+  const m=(S.plates||{})[ex]||{},base=m.base??0,both=m.both??true,on=usesPlates(ex);
+  return [[1,.5,'× 8'],[2,.8,'× 2–4']].map(([k,pc,r])=>{const ww=rnd(w*pc);return `<div class="wr"><span class="k">W${k}</span><span class="pc">${pc*100}%</span><b>${fw(ww)} <small>${S.unit}</small></b><span>${r}</span>${on?miniPl(ex,ww):''}</div>`}).join('')
+   +(on?`<p class="dim" style="font-size:12px;margin:8px 4px 2px">Plates: ${both?'both sides':'one side'}, ${base?fw(base)+' '+S.unit+' bar/sled':'no bar'} · change in the plate calculator</p>`:'');
 };
 const logged=en=>en&&((en.top&&en.top.r!=='')||(en.back&&en.back.r!==''));
 function mkEntry(sl,skipId){
@@ -630,7 +636,7 @@ function panel(i){
    <h2>${esc(ex)}</h2>
    <button class="cue" data-act="cue" data-s="${sl.id}"><span>${esc(cueOf(ex,sl))}</span><span class="ed">Edit</span></button>
    <div class="tools">${optsOf(sl).length>1?`<button class="tool" data-act="swap" data-s="${sl.id}">⇄ Swap <small>${optsOf(sl).length-1} more</small></button>`:''}</div>
-   <div class="set wu"><div class="sh"><b>Warm-up · from your top set</b><span>suggested</span></div><div class="wus">${wuHTML(en.top.w,ex)}</div></div>
+   <div class="set wu"><div class="sh"><b>Warm-up · from your top set</b><button class="sw" role="switch" aria-checked="${usesPlates(ex)}" data-act="plon" data-s="${sl.id}">Plates<span class="tr"><span class="kn"></span></span></button></div><div class="wus">${wuHTML(en.top.w,ex)}</div></div>
    <div class="set"><div class="sh"><b>Top set · Set 1 reps</b><span>${last&&last.top&&last.top.r?`Last ${fw(last.top.w)} × ${last.top.r}`:'No history yet'}</span></div>${io('top',tt.r)}${tline(tt,'top')}<div class="pcrow"><button class="tool" data-act="pc" data-s="${sl.id}">◎ Plate calculator</button></div></div>
    <div class="set"><div class="sh"><b>Backdown 85% · Set 2 reps</b><span>${last&&last.back&&last.back.r?`Last ${fw(last.back.w)} × ${last.back.r}`:''}</span></div>${io('back',bt.r)}${tline(bt,'back')}</div>
   </div></section>`;
@@ -736,6 +742,7 @@ document.addEventListener('click',e=>{
   else if(a=='addopt'){const v=$('#newopt').value.trim();if(!v)return;const l=S.custom[b.dataset.s]=S.custom[b.dataset.s]||[];if(!optsOf(slotOf(b.dataset.s)).includes(v))l.push(v);pick(b.dataset.s,v)}
   else if(a=='cue')cueEdit(b);
   else if(a=='pc')pcOpen(b.dataset.s);
+  else if(a=='plon'){const ex=d.entries[b.dataset.s].ex,P=S.plates=S.plates||{};P[ex]={...(P[ex]||{}),on:!usesPlates(ex)};save();repaint(+b.closest('.panel').dataset.i);toast(`Plates ${P[ex].on?'on':'off'} for ${ex}`)}
   else if(a=='pcadd'){pc.stack.push(+b.dataset.v);pcSave();pcDraw()}
   else if(a=='pcrm'){pc.stack.splice(+b.dataset.i,1);pcSave();pcDraw()}
   else if(a=='pcundo'){pc.stack.pop();pcSave();pcDraw()}
