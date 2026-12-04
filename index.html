@@ -98,6 +98,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .sw .tr{width:36px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .15s}
 .sw .kn{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:transform .15s}
 .sw[aria-checked=true]{color:var(--acc)}.sw[aria-checked=true] .tr{background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc)}.sw[aria-checked=true] .kn{transform:translateX(14px);background:var(--acc)}
+.bpl .wpl{padding-left:4px;margin-top:8px}
 .wpl{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-left:36px;margin-top:2px;min-height:30px}
 .wpl .sleeve{display:flex;align-items:center;gap:2px;flex:none;min-width:44px;height:30px;padding-right:8px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 3px no-repeat}
 .wpl .sleeve::before{content:"";width:6px;height:12px;border-radius:2px;background:var(--dim);margin-right:2px}
@@ -496,7 +497,7 @@ window.addEventListener('hashchange',render);
 const PLATES=()=>S.unit=='kg'?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5];
 let pc=null;
 const pcTotal=()=>Math.round((pc.base+pc.stack.reduce((a,b)=>a+b,0)*(pc.both?2:1))*100)/100;
-function pcSave(){(S.plates=S.plates||{})[pc.ex]={...(S.plates[pc.ex]||{}),base:pc.base,both:pc.both,stack:pc.stack};save();const inp=document.querySelector(`#track [data-f="top.w"][data-s="${pc.slot}"]`),wu=inp&&inp.closest('.panel').querySelector('.wus');if(wu&&S.draft)wu.innerHTML=wuHTML(S.draft.entries[pc.slot].top.w,pc.ex)}
+function pcSave(){(S.plates=S.plates||{})[pc.ex]={...(S.plates[pc.ex]||{}),base:pc.base,both:pc.both,stack:pc.stack};save();const inp=document.querySelector(`#track [data-f="top.w"][data-s="${pc.slot}"]`),wu=inp&&inp.closest('.panel').querySelector('.wus');if(wu&&S.draft){wu.innerHTML=wuHTML(S.draft.entries[pc.slot].top.w,pc.ex);const pn=inp.closest('.panel'),bp=pn.querySelector('.bpl:not(.tpl)'),tp=pn.querySelector('.tpl');if(bp)bp.innerHTML=bplHTML(pc.ex,S.draft.entries[pc.slot].back.w);if(tp)tp.innerHTML=bplHTML(pc.ex,S.draft.entries[pc.slot].top.w)}}
 function pcOpen(slId){
   const ex=S.draft.entries[slId].ex,m=(S.plates||{})[ex]||{};
   pc={slot:slId,ex,base:m.base??0,both:m.both??true,stack:[...(m.stack||[])]};pcDraw();
@@ -603,6 +604,7 @@ const miniPl=(ex,w)=>{
   if(!r.stack.length)return `<div class="wpl"><small>${r.base?'Just the '+fw(r.base)+' '+S.unit+' bar/sled':'No plates'}</small></div>`;
   return `<div class="wpl"><span class="sleeve" aria-hidden="true">${r.stack.map(v=>`<i style="height:${Math.round(10+18*Math.sqrt(v/mx))}px"></i>`).join('')}</span><small>${r.both?(r.stack.length?'per side ':''):'one side '}${r.stack.map(fw).join(' + ')}${r.left>.01?` · +${fw(r.left)} not makeable`:''}</small></div>`;
 };
+const bplHTML=(ex,w)=>usesPlates(ex)&&+w?miniPl(ex,w):'';
 const wuHTML=(w,ex)=>{
   if(!(+w))return `<p class="dim" style="margin:2px 4px 4px;font-size:14px">Enter your top set weight below and your warm-ups fill in here.</p>`;
   const m=(S.plates||{})[ex]||{},base=m.base??0,both=m.both??true,on=usesPlates(ex);
@@ -637,8 +639,8 @@ function panel(i){
    <button class="cue" data-act="cue" data-s="${sl.id}"><span>${esc(cueOf(ex,sl))}</span><span class="ed">Edit</span></button>
    <div class="tools">${optsOf(sl).length>1?`<button class="tool" data-act="swap" data-s="${sl.id}">⇄ Swap <small>${optsOf(sl).length-1} more</small></button>`:''}</div>
    <div class="set wu"><div class="sh"><b>Warm-up · from your top set</b><button class="sw" role="switch" aria-checked="${usesPlates(ex)}" data-act="plon" data-s="${sl.id}">Plates<span class="tr"><span class="kn"></span></span></button></div><div class="wus">${wuHTML(en.top.w,ex)}</div></div>
-   <div class="set"><div class="sh"><b>Top set · Set 1 reps</b><span>${last&&last.top&&last.top.r?`Last ${fw(last.top.w)} × ${last.top.r}`:'No history yet'}</span></div>${io('top',tt.r)}${tline(tt,'top')}<div class="pcrow"><button class="tool" data-act="pc" data-s="${sl.id}">◎ Plate calculator</button></div></div>
-   <div class="set"><div class="sh"><b>Backdown 85% · Set 2 reps</b><span>${last&&last.back&&last.back.r?`Last ${fw(last.back.w)} × ${last.back.r}`:''}</span></div>${io('back',bt.r)}${tline(bt,'back')}</div>
+   <div class="set"><div class="sh"><b>Top set · Set 1 reps</b><span>${last&&last.top&&last.top.r?`Last ${fw(last.top.w)} × ${last.top.r}`:'No history yet'}</span></div>${io('top',tt.r)}<div class="bpl tpl">${bplHTML(ex,en.top.w)}</div>${tline(tt,'top')}<div class="pcrow"><button class="tool" data-act="pc" data-s="${sl.id}">◎ Plate calculator</button></div></div>
+   <div class="set"><div class="sh"><b>Backdown 85% · Set 2 reps</b><span>${last&&last.back&&last.back.r?`Last ${fw(last.back.w)} × ${last.back.r}`:''}</span></div>${io('back',bt.r)}<div class="bpl">${bplHTML(ex,en.back.w)}</div>${tline(bt,'back')}</div>
   </div></section>`;
 }
 function finishPanel(){
@@ -708,6 +710,7 @@ document.addEventListener('input',e=>{
   if(p=='back'&&k=='w')en.bEd=true;
   if(p=='top'&&k=='w'){const wu=t.closest('.panel').querySelector('.wus');if(wu)wu.innerHTML=wuHTML(en.top.w,en.ex)}
   if(p=='top'&&k=='w'&&!en.bEd){en.back.w=v===''?'':rnd(+v*BACK);const bi=t.closest('.panel').querySelector('[data-f="back.w"]');if(bi)bi.value=en.back.w}
+  if(k=='w'){const pn=t.closest('.panel'),bp=pn.querySelector('.bpl:not(.tpl)'),tp=pn.querySelector('.tpl');if(bp)bp.innerHTML=bplHTML(en.ex,en.back.w);if(tp)tp.innerHTML=bplHTML(en.ex,en.top.w)}
   save();
 });
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&S.draft){const pn=t.closest('.panel');sync();if(!e.relatedTarget||!pn.contains(e.relatedTarget))repaint(+pn.dataset.i)}});
