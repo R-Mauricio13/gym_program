@@ -8,6 +8,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RJ Program">
+<script>
+window.THEMES={
+ ice:{name:'Ice',bg:'#0b0c0e',s1:'#141619',s2:'#1b1e22',line:'#23262b',ink:'#ecedef',mute:'#8a8f98',dim:'#565b63',acc:'#7cc4ff',on:'#06121c',well:'#090a0c',plate:'#1f2a35',up:'#ff7b7b',down:'#6fdc9a'},
+ nord:{name:'Nord',bg:'#2e3440',s1:'#3b4252',s2:'#434c5e',line:'#4c566a',ink:'#eceff4',mute:'#aeb7c6',dim:'#7b88a1',acc:'#88c0d0',on:'#2e3440',well:'#272c36',plate:'#34495a',up:'#bf616a',down:'#a3be8c'},
+ dracula:{name:'Dracula',bg:'#282a36',s1:'#2f3142',s2:'#383a4d',line:'#44475a',ink:'#f8f8f2',mute:'#b0b3cc',dim:'#6272a4',acc:'#bd93f9',on:'#1e1f29',well:'#21222c',plate:'#3b3352',up:'#ff5555',down:'#50fa7b'},
+ mocha:{name:'Catppuccin Mocha',bg:'#1e1e2e',s1:'#252537',s2:'#313244',line:'#45475a',ink:'#cdd6f4',mute:'#a6adc8',dim:'#6c7086',acc:'#fab387',on:'#1e1e2e',well:'#181825',plate:'#3d3030',up:'#f38ba8',down:'#a6e3a1'},
+ gruvbox:{name:'Gruvbox',bg:'#1d2021',s1:'#282828',s2:'#32302f',line:'#3c3836',ink:'#ebdbb2',mute:'#a89984',dim:'#7c6f64',acc:'#fabd2f',on:'#1d2021',well:'#161819',plate:'#3a3220',up:'#fb4934',down:'#b8bb26'},
+ rose:{name:'Rosé Pine',bg:'#191724',s1:'#1f1d2e',s2:'#26233a',line:'#33304a',ink:'#e0def4',mute:'#908caa',dim:'#6e6a86',acc:'#ebbcba',on:'#191724',well:'#14121d',plate:'#362a33',up:'#eb6f92',down:'#9ccfd8'}
+};
+window.applyTheme=id=>{const t=THEMES[id]||THEMES.ice,r=document.documentElement.style;for(const k in t)if(k!='name')r.setProperty('--'+k,t[k]);r.setProperty('--bad',t.up);const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t.bg)};
+try{applyTheme((JSON.parse(localStorage.getItem('rj-program-v1')||'{}')||{}).theme)}catch(e){applyTheme('ice')}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,7 +33,7 @@
    PICTURE: the LCD-style weight × reps readouts are the picture
    COLOUR and TYPE: graphite #0b0c0e, panel #141619, one ice-blue accent; Space Grotesk + JetBrains Mono numerals
    LAYOUT: single 520px column, bottom tabs, full-screen swipe deck for the workout */
-:root{color-scheme:dark;--bg:#0b0c0e;--s1:#141619;--s2:#1b1e22;--line:#23262b;--ink:#ecedef;--mute:#8a8f98;--dim:#565b63;--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--acc:#7cc4ff;--acc2:#7cc4ff22;--on:#06121c;--bad:#ff7b7b;
+:root{color-scheme:dark;--bg:#0b0c0e;--s1:#141619;--s2:#1b1e22;--line:#23262b;--ink:#ecedef;--mute:#8a8f98;--dim:#565b63;--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--acc:#7cc4ff;--acc2:color-mix(in srgb,var(--acc) 13%,transparent);--on:#06121c;--bad:#ff7b7b;--well:#090a0c;--plate:#1f2a35;--up:#ff7b7b;--down:#6fdc9a;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -56,10 +68,10 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .btn.sm{min-height:44px;width:auto;font-size:15px;padding:0 16px}
 .btn.warn{color:var(--bad)}
 .row{display:flex;gap:8px;align-items:center}.row>.btn{flex:1}.row>.field{flex:1;width:auto}.row>.btn.sm{flex:none}
-.banner{display:flex;align-items:center;gap:12px;margin-top:18px;border-color:#7cc4ff55;background:linear-gradient(#7cc4ff14,#7cc4ff08)}
+.banner{display:flex;align-items:center;gap:12px;margin-top:18px;border-color:color-mix(in srgb,var(--acc) 33%,transparent);background:linear-gradient(color-mix(in srgb,var(--acc) 8%,transparent),color-mix(in srgb,var(--acc) 3%,transparent))}
 .banner div{flex:1}
 /* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#0b0b0cf0;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:5}
 .tabs nav{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;color:var(--dim);text-decoration:none;font-size:12px}
 .tabs a svg{width:22px;height:22px}
@@ -82,7 +94,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .cue .ed{margin-left:auto;color:var(--dim);font-size:13px}
 .cuein{width:100%;min-height:44px;background:var(--s1);border:1px solid var(--acc);border-radius:10px;padding:0 12px;margin-top:10px;font-size:16px}
 .note{font-size:12.5px;line-height:1.45;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 16px}.note p{margin:0}.note p+p{margin-top:8px}.note b{color:var(--ink);font-weight:550}
-.tchip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #7cc4ff66;background:var(--acc2);color:var(--acc);font-family:var(--mono);font-size:13px}
+.tchip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);background:var(--acc2);color:var(--acc);font-family:var(--mono);font-size:13px}
 .tchip i{font-style:normal;color:var(--mute);font-size:11px}
 .tdet{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;color:var(--mute);margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--s1)}
 .tdet b{font-family:var(--mono);color:var(--acc);font-weight:500}
@@ -102,15 +114,21 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .wpl{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-left:36px;margin-top:2px;min-height:30px}
 .wpl .sleeve{display:flex;align-items:center;gap:2px;flex:none;min-width:44px;height:30px;padding-right:8px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 3px no-repeat}
 .wpl .sleeve::before{content:"";width:6px;height:12px;border-radius:2px;background:var(--dim);margin-right:2px}
-.wpl i{width:7px;border-radius:2px;background:#1f2a35;border:1px solid var(--acc)}
+.wpl i{width:7px;border-radius:2px;background:var(--plate);border:1px solid var(--acc)}
 .wpl small{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.thc{border:2px solid;border-radius:14px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:44px}
+.tp{display:flex;flex-direction:column;gap:6px;border:1px solid;border-radius:10px;padding:10px}
+.tp i{display:block;height:6px;border-radius:3px}
+.ts{display:flex;gap:5px;margin-top:4px}.ts b{width:16px;height:16px;border-radius:50%}
+.tn{font-size:14px;font-weight:500;display:flex;justify-content:space-between}.tn em{font-style:normal}
 .pcrow{display:flex;justify-content:flex-end;margin-top:10px}
 .pct{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:6px 0 2px}
 .pct .big{color:var(--acc);font-size:52px}
 .pcs{text-align:center;font-family:var(--mono);font-size:13px;color:var(--mute);min-height:20px;margin-bottom:14px}
 .bar{position:relative;display:flex;align-items:center;gap:3px;min-height:96px;padding:0 10px 0 0;margin:4px 0 14px;overflow-x:auto;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 6px no-repeat}
 .bar .collar{flex:none;width:14px;height:26px;border-radius:3px;background:var(--dim)}
-.bar .pl{flex:none;border-radius:4px;background:#1f2a35;border:1px solid var(--acc);color:var(--acc);font-family:var(--mono);font-size:10px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl}
+.bar .pl{flex:none;border-radius:4px;background:var(--plate);border:1px solid var(--acc);color:var(--acc);font-family:var(--mono);font-size:10px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl}
 .bar .hint{position:absolute;left:30px;right:0;text-align:center;color:var(--dim);font-size:13px;background:var(--s1);padding:2px 0}
 .pls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .pls button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--s2);box-shadow:inset 0 0 0 7px #ffffff05,inset 0 0 0 8px var(--line);font-family:var(--mono);font-weight:600;font-size:15px;display:grid;place-items:center}
@@ -122,12 +140,12 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .bse input{width:72px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);text-align:center;font-family:var(--mono);font-size:16px}
 .wlog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-bottom:10px}
 .wlog label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
-.wlog input{min-height:56px;background:#090a0c;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:var(--mono);font-size:16px;color-scheme:dark}
+.wlog input{min-height:56px;background:var(--well);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:var(--mono);font-size:16px;color-scheme:dark}
 .wlog #ww{font-size:26px;font-weight:600;color:var(--acc)}
 .wl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .wl:last-child{border:0}.wl b{font-family:var(--mono);font-weight:600;font-size:17px}
 .wl .d{font-family:var(--mono);font-size:12px;margin-left:8px}
-.up,.down{color:var(--mute)}
+.up{color:var(--up)}.down{color:var(--down)}
 .wl button{min-height:36px;padding:0 10px;border-radius:8px;color:var(--dim);font-size:13px}
 .tools{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
 .tool{min-height:40px;padding:0 14px;border-radius:10px;font-weight:500;background:var(--s1);border:1px solid var(--line);font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
@@ -137,7 +155,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .sh b{font-weight:500;font-size:13px;color:var(--mute)}.sh span{font-size:12px;color:var(--dim);white-space:nowrap;font-family:var(--mono)}
 .io{display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .x{color:var(--dim);font-size:18px}
-.step{display:flex;align-items:stretch;background:#090a0c;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:64px;box-shadow:inset 0 1px 0 #ffffff08}
+.step{display:flex;align-items:stretch;background:var(--well);border:1px solid var(--line);border-radius:12px;overflow:hidden;height:64px;box-shadow:inset 0 1px 0 #ffffff08}
 .step button{width:40px;flex:none;font-size:22px;color:var(--mute)}
 .step button:active{background:var(--s2)}
 .step label{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -153,7 +171,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .dots{display:flex;gap:3px;max-width:520px;width:100%;margin:0 auto;padding:0 18px 6px}
 .dots button{flex:1;height:22px;display:flex;align-items:center}
 .dots i{width:100%;height:4px;border-radius:2px;background:var(--line);display:block;transition:background .2s}
-.dots .f i{background:#7cc4ff88}
+.dots .f i{background:color-mix(in srgb,var(--acc) 53%,transparent)}
 .dots .c i{background:var(--acc);height:6px}
 .sum div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .sum div:last-child{border:0}
@@ -385,6 +403,14 @@ const shclose=()=>$('#sh').classList.remove('on');
 
 /* ---------- views ---------- */
 const V={};
+const THEME_BTN=`<button class="ib" data-act="themes" aria-label="Color theme" style="margin-right:-10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg></button>`;
+function themeSheet(){
+  const cur=S.theme||'ice';
+  sheet(`<h2 style="font-size:20px">Color theme</h2><p class="sub" style="font-size:14px;margin-bottom:14px">Changes the whole app. Your choice is saved on this phone.</p>
+  <div class="themes">${Object.entries(THEMES).map(([id,t])=>`<button class="thc" data-act="theme" data-t="${id}" aria-pressed="${id==cur}" style="background:${t.bg};border-color:${id==cur?t.acc:t.line}">
+    <span class="tp" style="background:${t.s1};border-color:${t.line}"><i style="background:${t.ink};width:60%"></i><i style="background:${t.mute};width:38%"></i><span class="ts"><b style="background:${t.acc}"></b><b style="background:${t.up}"></b><b style="background:${t.down}"></b></span></span>
+    <span class="tn" style="color:${t.ink}">${t.name}${id==cur?`<em style="color:${t.acc}">✓</em>`:''}</span></button>`).join('')}</div>`);
+}
 V.train=()=>{
   const cw=curWeek();
   if(cw>WEEKS)return blockDone();
@@ -392,7 +418,7 @@ V.train=()=>{
   const firstOpen=PROGRAM.find(d=>!dn[d.id]);
   const d=S.draft;
   const dl=d?Object.values(d.entries).filter(logged).length:0;
-  return `<div class="top"><span>RJ Program</span><span>Block ${S.block}</span></div>
+  return `<div class="top"><span>RJ Program</span><span class="row" style="gap:6px"><span>Block ${S.block}</span>${THEME_BTN}</span></div>
   <h1>Week ${w}</h1><p class="sub">${Object.keys(dn).length} of ${PROGRAM.length} days done${w!=cw?` · current is week ${cw}`:''}</p>
   <div class="chips" role="group" aria-label="Week">${[1,2,3,4].map(i=>{const full=Object.keys(doneIn(S.block,i)).length==PROGRAM.length;return `<button class="chip" data-act="week" data-w="${i}" aria-pressed="${i==w}">W${i}${full?'<span class="ck">✓</span>':''}</button>`}).join('')}</div>
   ${d?`<div class="card banner"><div><b>${esc(dayOf(d.dayId).name)} in progress</b><br><small class="muted">Week ${d.week} · ${dl} of ${dayOf(d.dayId).slots.length} logged</small></div><button class="btn sm" data-act="discard">Discard</button><button class="btn pri sm" data-act="resume">Resume</button></div>`:''}
@@ -406,7 +432,7 @@ function blockDone(){
   for(const se of S.sessions.filter(x=>x.block==S.block))for(const en of se.entries)seen.add(en.ex);
   for(const ex of seen){const h=hist(ex).filter(x=>{const se=S.sessions.find(z=>z.id==x.sid);return se.block==S.block&&x.top&&x.top.r});if(!h.length)continue;const a=h[0].top,b=h[h.length-1].top;rows.push({ex,a,b,d:e1(+b.w,+b.r)-e1(+a.w,+a.r)})}
   rows.sort((x,y)=>y.d-x.d);
-  return `<div class="top"><span>RJ Program</span><span>Block ${S.block}</span></div>
+  return `<div class="top"><span>RJ Program</span><span class="row" style="gap:6px"><span>Block ${S.block}</span>${THEME_BTN}</span></div>
   <h1>Block ${S.block} done</h1><p class="sub">All 4 weeks logged. Here's how your top sets moved, then choose what's next.</p>
   <div class="card" style="margin-top:20px"><table><thead><tr><th>Exercise</th><th class="n">Wk 1</th><th class="n">Latest</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td style="white-space:normal">${esc(r.ex)}</td><td class="n muted">${fw(r.a.w)}×${r.a.r}</td><td class="n">${fw(r.b.w)}×${r.b.r}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No sets logged</td></tr>'}
@@ -445,6 +471,7 @@ V.progress=()=>{
   <div class="exl" id="exl">${list.map(n=>`<button data-act="ex" data-ex="${esc(n)}" aria-current="${n==selEx}"><b>${esc(n)}</b><span class="num">${fw(map[n].at(-1).top.w)}×${map[n].at(-1).top.r} · ${map[n].length}×</span></button>`).join('')}</div>`;
 };
 function drawChart(){
+  const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim(),cA=cv('--acc'),cL=cv('--line'),cD=cv('--dim'),cM=cv('--mute'),cS=cv('--s1');
   const svg=$('#chart');if(!svg)return;
   const h=[];for(const se of S.sessions)for(const en of se.entries)if(en.ex==selEx&&en.top&&en.top.r)h.push({t:+new Date(se.date),w:+en.top.w,r:+en.top.r,e:e1(+en.top.w,+en.top.r)});
   h.sort((a,b)=>a.t-b.t);
@@ -455,12 +482,12 @@ function drawChart(){
   const Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
   const ticks=[];const n=4;for(let i=0;i<=n;i++)ticks.push(lo+(hi-lo)*i/n);
   const line=k=>h.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+','+Y(x[k]).toFixed(1)).join('');
-  svg.innerHTML=`${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#26262b"/><text x="${pl-8}" y="${Y(v)+4}" fill="#565b63" font-size="11" font-family="JetBrains Mono,monospace" text-anchor="end">${Math.round(v)}</text>`).join('')}
-  <text x="${pl}" y="${H-6}" fill="#565b63" font-size="11" font-family="JetBrains Mono,monospace">${dfmt(t0)}</text>${h.length>1?`<text x="${W-pr}" y="${H-6}" fill="#565b63" font-size="11" font-family="JetBrains Mono,monospace" text-anchor="end">${dfmt(t1)}</text>`:''}
-  <path d="${line('e')}" fill="none" stroke="#9a9aa2" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <path d="${line('w')}" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
-  ${h.map(x=>`<circle cx="${X(x.t)}" cy="${Y(x.w)}" r="4" fill="#7cc4ff" stroke="#141416" stroke-width="2"/>`).join('')}
-  <line id="xh" y1="${pt}" y2="${H-pb}" stroke="#62626a" visibility="hidden"/>`;
+  svg.innerHTML=`${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cL}"/><text x="${pl-8}" y="${Y(v)+4}" fill="${cD}" font-size="11" font-family="JetBrains Mono,monospace" text-anchor="end">${Math.round(v)}</text>`).join('')}
+  <text x="${pl}" y="${H-6}" fill="${cD}" font-size="11" font-family="JetBrains Mono,monospace">${dfmt(t0)}</text>${h.length>1?`<text x="${W-pr}" y="${H-6}" fill="${cD}" font-size="11" font-family="JetBrains Mono,monospace" text-anchor="end">${dfmt(t1)}</text>`:''}
+  <path d="${line('e')}" fill="none" stroke="${cM}" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="${line('w')}" fill="none" stroke="${cA}" stroke-width="2" stroke-linejoin="round"/>
+  ${h.map(x=>`<circle cx="${X(x.t)}" cy="${Y(x.w)}" r="4" fill="${cA}" stroke="${cS}" stroke-width="2"/>`).join('')}
+  <line id="xh" y1="${pt}" y2="${H-pb}" stroke="${cD}" visibility="hidden"/>`;
   const tip=$('#tip'),xh=svg.querySelector('#xh');
   const move=ev=>{const r=svg.getBoundingClientRect();const mx=ev.clientX-r.left;let b=h[0];for(const x of h)if(Math.abs(X(x.t)-mx)<Math.abs(X(b.t)-mx))b=x;
     const px=X(b.t);xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('visibility','visible');
@@ -486,6 +513,7 @@ V.more=()=>`<h1>Plan</h1><p class="sub">Your exercise picks stick until you chan
 
 let view='train';
 function render(){
+  applyTheme(S.theme);
   view=(location.hash.slice(1)||'train');if(!V[view])view='train';
   $('#view').innerHTML=V[view]();
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v==view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -555,7 +583,7 @@ function wData(){
 V.weigh=()=>{
   const all=wData(),L=all.at(-1);
   const since=d=>{const ref=all.filter(x=>x.ts<=Date.now()-d*864e5).at(-1);return ref&&L?L.w-ref.w:null};
-  const ch=(v,lab)=>v==null?'':`<div><div class="big num" style="font-size:28px">${v>0?'+':''}${fw(Math.round(v*10)/10)}</div><small>${lab}</small></div>`;
+  const ch=(v,lab)=>v==null?'':`<div><div class="big num ${v>0?'up':v<0?'down':''}" style="font-size:28px">${v>0?'+':''}${fw(Math.round(v*10)/10)}</div><small>${lab}</small></div>`;
   const cut=Date.now()-RANGES[wRange]*864e5,shown=all.filter(x=>x.ts>=cut);
   return `<h1>Weigh-ins</h1>
   <div class="card" style="margin-top:18px"><div class="wlog"><label>Weight (${S.unit})<input id="ww" inputmode="decimal" placeholder="${L?fw(L.w):'0'}" autocomplete="off"></label><label>Date and time<input id="wdt" type="datetime-local" value="${localNow()}"></label></div>
@@ -571,6 +599,7 @@ V.weigh=()=>{
   <h3>All weigh-ins</h3><div class="card" style="padding:4px 14px">${[...all].reverse().slice(0,wAll?1e9:15).map((x,i,arr)=>{const prev=arr[i+1];const d=prev?Math.round((x.w-prev.w)*10)/10:null;return `<div class="wl"><div><b>${fw(x.w)}</b>${d?`<span class="d ${d>0?'up':'down'}">${d>0?'+':''}${fw(d)}</span>`:''}<br><small class="muted">${dfmt(x.t,{weekday:'short',month:'short',day:'numeric'})} · ${tfmt(x.t)}</small></div><button data-act="wdel" data-id="${x.id}" aria-label="Delete weigh-in">Delete</button></div>`}).join('')}</div>${all.length>15&&!wAll?`<button class="btn" style="margin-top:10px" data-act="wall">Show all ${all.length}</button>`:''}`}`;
 };
 function drawWeigh(){
+  const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim(),cA=cv('--acc'),cL=cv('--line'),cD=cv('--dim'),cM=cv('--mute'),cS=cv('--s1');
   const svg=$('#wchart');if(!svg)return;
   const h=wData().filter(x=>x.ts>=Date.now()-RANGES[wRange]*864e5);
   if(!h.length){svg.innerHTML='';return}
@@ -580,13 +609,13 @@ function drawWeigh(){
   const X=t=>t1==t0?pl+(W-pl-pr)/2:pl+(t-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
   const ticks=[0,1,2,3,4].map(i=>lo+(hi-lo)*i/4);
   const line=k=>h.map((x,i)=>(i?'L':'M')+X(x.ts).toFixed(1)+','+Y(x[k]).toFixed(1)).join('');
-  const F='font-family="JetBrains Mono,monospace" font-size="11" fill="#565b63"';
-  svg.innerHTML=`${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#23262b"/><text x="${pl-8}" y="${Y(v)+4}" ${F} text-anchor="end">${(Math.round(v*10)/10).toFixed(hi-lo<8?1:0)}</text>`).join('')}
+  const F='font-family="JetBrains Mono,monospace" font-size="11" fill="${cD}"';
+  svg.innerHTML=`${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cL}"/><text x="${pl-8}" y="${Y(v)+4}" ${F} text-anchor="end">${(Math.round(v*10)/10).toFixed(hi-lo<8?1:0)}</text>`).join('')}
   <text x="${pl}" y="${H-6}" ${F}>${dfmt(t0)}</text>${t1>t0?`<text x="${W-pr}" y="${H-6}" ${F} text-anchor="end">${dfmt(t1)}</text>`:''}
-  <path d="${line('avg')}" fill="none" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <path d="${line('w')}" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round" stroke-opacity=".55"/>
-  ${h.map(x=>`<circle cx="${X(x.ts)}" cy="${Y(x.w)}" r="4" fill="#7cc4ff" stroke="#141619" stroke-width="2"/>`).join('')}
-  <line id="xh" y1="${pt}" y2="${H-pb}" stroke="#565b63" visibility="hidden"/>`;
+  <path d="${line('avg')}" fill="none" stroke="${cM}" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="${line('w')}" fill="none" stroke="${cA}" stroke-width="2" stroke-linejoin="round" stroke-opacity=".55"/>
+  ${h.map(x=>`<circle cx="${X(x.ts)}" cy="${Y(x.w)}" r="4" fill="${cA}" stroke="${cS}" stroke-width="2"/>`).join('')}
+  <line id="xh" y1="${pt}" y2="${H-pb}" stroke="${cD}" visibility="hidden"/>`;
   const tip=$('#tip'),xh=svg.querySelector('#xh');
   const move=ev=>{const r=svg.getBoundingClientRect(),mx=ev.clientX-r.left;let b=h[0];for(const x of h)if(Math.abs(X(x.ts)-mx)<Math.abs(X(b.ts)-mx))b=x;
     const px=X(b.ts);xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('visibility','visible');
@@ -745,6 +774,8 @@ document.addEventListener('click',e=>{
   else if(a=='addopt'){const v=$('#newopt').value.trim();if(!v)return;const l=S.custom[b.dataset.s]=S.custom[b.dataset.s]||[];if(!optsOf(slotOf(b.dataset.s)).includes(v))l.push(v);pick(b.dataset.s,v)}
   else if(a=='cue')cueEdit(b);
   else if(a=='pc')pcOpen(b.dataset.s);
+  else if(a=='themes')themeSheet();
+  else if(a=='theme'){S.theme=b.dataset.t;save();applyTheme(S.theme);themeSheet();render()}
   else if(a=='plon'){const ex=d.entries[b.dataset.s].ex,P=S.plates=S.plates||{};P[ex]={...(P[ex]||{}),on:!usesPlates(ex)};save();repaint(+b.closest('.panel').dataset.i);toast(`Plates ${P[ex].on?'on':'off'} for ${ex}`)}
   else if(a=='pcadd'){pc.stack.push(+b.dataset.v);pcSave();pcDraw()}
   else if(a=='pcrm'){pc.stack.splice(+b.dataset.i,1);pcSave();pcDraw()}
