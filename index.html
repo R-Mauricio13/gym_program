@@ -144,10 +144,12 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .bse{display:flex;gap:6px}.bse button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);font-family:var(--mono);font-size:14px;color:var(--mute)}
 .bse button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
 .bse input{width:72px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);text-align:center;font-family:var(--mono);font-size:16px}
-.wlog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-bottom:10px}
+.wlog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px;margin-bottom:12px}.wlog .wfull{grid-column:1/-1}@media(max-width:360px){.wlog{grid-template-columns:minmax(0,1fr)}}
 .wlog label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
-.wlog input{min-height:56px;background:var(--well);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:var(--mono);font-size:16px;color-scheme:dark}
-.wlog #ww{font-size:26px;font-weight:600;color:var(--acc)}
+.wlog input{display:block;width:100%;min-width:0;max-width:100%;height:48px;background:var(--well);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:var(--mono);font-size:16px;color:var(--ink);color-scheme:dark;-webkit-appearance:none;appearance:none;text-align:left}
+.wlog input::-webkit-date-and-time-value{text-align:left}.wlog input::-webkit-calendar-picker-indicator{opacity:.6;margin-left:4px}
+.wlog #wd,.wlog #wt{font-family:inherit;font-variant-numeric:tabular-nums;padding:0 10px;letter-spacing:-.01em}.wlog input::-webkit-calendar-picker-indicator{width:14px;padding:0;margin-left:2px}
+.wlog #ww{height:60px;font-size:28px;font-weight:600;color:var(--acc)}
 .wl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .wl:last-child{border:0}.wl b{font-family:var(--mono);font-weight:600;font-size:17px}
 .wl .d{font-family:var(--mono);font-size:12px;margin-left:8px}
@@ -592,7 +594,7 @@ V.weigh=()=>{
   const ch=(v,lab)=>v==null?'':`<div><div class="big num ${v>0?'up':v<0?'down':''}" style="font-size:28px">${v>0?'+':''}${fw(Math.round(v*10)/10)}</div><small>${lab}</small></div>`;
   const cut=Date.now()-RANGES[wRange]*864e5,shown=all.filter(x=>x.ts>=cut);
   return `<h1>Weigh-ins</h1>
-  <div class="card" style="margin-top:18px"><div class="wlog"><label>Weight (${S.unit})<input id="ww" inputmode="decimal" placeholder="${L?fw(L.w):'0'}" autocomplete="off"></label><label>Date and time<input id="wdt" type="datetime-local" value="${localNow()}"></label></div>
+  <div class="card" style="margin-top:18px"><div class="wlog"><label class="wfull">Weight (${S.unit})<input id="ww" inputmode="decimal" placeholder="${L?fw(L.w):'0'}" autocomplete="off"></label><label>Date<input id="wd" type="date" value="${localNow().slice(0,10)}"></label><label>Time<input id="wt" type="time" value="${localNow().slice(11,16)}"></label></div>
    <button class="btn pri" data-act="wlog">Log weigh-in</button></div>
   ${!all.length?`<div class="empty">Log your first weigh-in and your trend shows up here.</div>`:`
   <div class="card" style="margin-top:12px">
@@ -790,7 +792,7 @@ document.addEventListener('click',e=>{
   else if(a=='pcbase'){pc.base=+b.dataset.v;pcSave();pcDraw()}
   else if(a=='pcside'){pc.both=b.dataset.v=='2';pcSave();pcDraw()}
   else if(a=='pcuse'){const tot=pcTotal();if(d&&d.entries[pc.slot])d.entries[pc.slot].pl={base:pc.base,both:pc.both,stack:[...pc.stack]};const pn=[...document.querySelectorAll('#track .panel')].find(x=>x.querySelector(`[data-f="top.w"][data-s="${pc.slot}"]`));const inp=pn&&pn.querySelector('[data-f="top.w"]');if(inp){inp.value=tot;inp.dispatchEvent(new Event('input',{bubbles:true}));repaint(+pn.dataset.i)}shclose();toast(`Top set ${fw(tot)} ${S.unit}`)}
-  else if(a=='wlog'){const v=parseFloat(($('#ww').value||'').replace(',','.'));const dt=$('#wdt').value?new Date($('#wdt').value):new Date();if(!(v>0)){toast('Enter your weight first');return}S.weighins.push({id:Date.now().toString(36),t:dt.toISOString(),w:v});save();render();toast(`Logged ${fw(v)} ${S.unit}`)}
+  else if(a=='wlog'){const v=parseFloat(($('#ww').value||'').replace(',','.'));const dv=$('#wd').value,tv=$('#wt').value||'12:00',dt=dv?new Date(`${dv}T${tv}`):new Date();if(!(v>0)){toast('Enter your weight first');return}S.weighins.push({id:Date.now().toString(36),t:dt.toISOString(),w:v});save();render();toast(`Logged ${fw(v)} ${S.unit}`)}
   else if(a=='wdel'){if(armed!==b){armed=b;b.textContent='Delete?';return}S.weighins=S.weighins.filter(x=>x.id!=b.dataset.id);save();render()}
   else if(a=='wall'){wAll=true;render()}
   else if(a=='wrange'){wRange=b.dataset.r;render()}
