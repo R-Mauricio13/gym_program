@@ -1,5 +1,5 @@
 // Offline cache for RJ Program. Bump VERSION when you change any file.
-const VERSION = 'rj-v17';
+const VERSION = 'rj-v18';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/space-grotesk.woff2', 'fonts/jetbrains-mono-500.woff2', 'fonts/jetbrains-mono-600.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

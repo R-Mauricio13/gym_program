@@ -155,6 +155,15 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:28px 0 10px}
 .wl .d{font-family:var(--mono);font-size:12px;margin-left:8px}
 .up{color:var(--up)}.down{color:var(--down)}
 .wl button{min-height:36px;padding:0 10px;border-radius:8px;color:var(--dim);font-size:13px}
+.enote{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-size:15px;line-height:1.4;color:var(--ink);min-height:44px}
+.enote svg,.pnote svg{width:18px;height:18px;flex:none;color:var(--acc);margin-top:1px}
+.enote span:nth-child(2){flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.enote .ed{color:var(--dim);font-size:13px;margin-top:2px}
+.enote.empty{border-style:dashed;color:var(--mute);background:none;font-size:14px}.enote.empty svg{color:var(--mute)}
+.noteed{margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+.noteed textarea{width:100%;min-height:68px;resize:vertical;background:var(--well);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.noteed .row{justify-content:flex-end}
+.pnote{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;color:var(--mute);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .tools{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
 .tool{min-height:40px;padding:0 14px;border-radius:10px;font-weight:500;background:var(--s1);border:1px solid var(--line);font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .tool small{color:var(--mute)}
@@ -467,7 +476,7 @@ V.progress=()=>{
   const dE=e1(+L.top.w,+L.top.r)-e1(+F.top.w,+F.top.r);
   const list=names.filter(n=>n.toLowerCase().includes(exQ.toLowerCase()));
   return `<h1>Progress</h1>
-  <div class="card" style="margin-top:18px"><h2>${esc(selEx)}</h2>
+  <div class="card" style="margin-top:18px"><h2>${esc(selEx)}</h2>${noteOf(selEx)?`<p class="pnote">${NOTE_SVG}<span>${esc(noteOf(selEx))}</span></p>`:''}
    <div class="legend" style="margin-top:12px"><span><i></i>Top set weight</span><span><i class="e"></i>Est. 1RM</span></div>
    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Top set weight and estimated 1RM over time"></svg><div class="tip" id="tip"></div></div>
    <div class="kpi"><div><div class="big num">${fw(L.top.w)}<span class="muted" style="font-size:20px"> × ${L.top.r}</span></div><small>Latest top set · ${dfmt(L.date)}</small></div>
@@ -674,6 +683,7 @@ function panel(i){
    <div class="note"><p><b>2 working sets 100% 5–7 reps, 85% 5–7 reps</b><br>Use this rep range if you’re comfortable with the movement already</p><p><b>2 working sets 100% 6–8, 85% 8–12 reps</b><br>Use this rep range if you have a hard time with feeling the movement to work on form</p></div>
    <h2>${esc(ex)}</h2>
    <button class="cue" data-act="cue" data-s="${sl.id}"><span>${esc(cueOf(ex,sl))}</span><span class="ed">Edit</span></button>
+   ${noteHTML(ex,sl.id)}
    <div class="tools">${optsOf(sl).length>1?`<button class="tool" data-act="swap" data-s="${sl.id}">⇄ Swap <small>${optsOf(sl).length-1} more</small></button>`:''}</div>
    <div class="set wu"><div class="sh"><b>Warm-up · from your top set</b><button class="sw" role="switch" aria-checked="${usesPlates(ex)}" data-act="plon" data-s="${sl.id}">Plates<span class="tr"><span class="kn"></span></span></button></div><div class="wus">${wuHTML(en.top.w,ex)}</div></div>
    <div class="set"><div class="sh"><b>Top set · Set 1 reps</b><span>${last&&last.top&&last.top.r?`Last ${fw(last.top.w)} × ${last.top.r}`:'No history yet'}</span></div>${io('top',tt.r)}<div class="bpl tpl">${bplHTML(ex,en.top.w)}</div>${tline(tt,'top')}<div class="pcrow"><button class="tool" data-act="pc" data-s="${sl.id}">◎ Plate calculator</button></div></div>
@@ -728,6 +738,18 @@ function pick(slId,o){
   if(S.draft&&S.draft.entries[slId]){S.draft.entries[slId]=mkEntry(sl,S.draft.editId);const i=dayOf(S.draft.dayId).slots.indexOf(sl);repaint(i);sync()}
   save();shclose();if(!$('#wk').classList.contains('on'))render();toast(o);
 }
+const NOTE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const noteOf=ex=>(S.notes||{})[ex]||'';
+const noteHTML=(ex,slId)=>{const n=noteOf(ex);return n?`<button class="enote" data-act="note" data-s="${slId}" aria-label="Edit note">${NOTE_SVG}<span>${esc(n)}</span><span class="ed">Edit</span></button>`:`<button class="enote empty" data-act="note" data-s="${slId}">${NOTE_SVG}<span>Add a note: machine, seat, setting…</span></button>`};
+function noteEdit(btn){
+  const sl=slotOf(btn.dataset.s),ex=S.draft.entries[sl.id].ex;
+  const wrap=document.createElement('div');wrap.className='noteed';
+  wrap.innerHTML=`<textarea rows="2" maxlength="300" placeholder="e.g. Hammer Strength, seat 4, handles 2nd hole" aria-label="Note for ${esc(ex)}">${esc(noteOf(ex))}</textarea><div class="row"><button class="btn sm" data-act="noteclear">Clear</button><button class="btn sm pri" data-act="notesave">Save note</button></div>`;
+  btn.replaceWith(wrap);const ta=wrap.querySelector('textarea');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+  const fin=v=>{S.notes=S.notes||{};if(v)S.notes[ex]=v;else delete S.notes[ex];save();repaint(dayOf(S.draft.dayId).slots.indexOf(sl))};
+  wrap.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;e.stopPropagation();fin(a.dataset.act=='notesave'?ta.value.trim():'');toast(a.dataset.act=='notesave'&&ta.value.trim()?'Note saved':'Note cleared')});
+  ta.addEventListener('blur',e=>{if(wrap.contains(e.relatedTarget))return;if(wrap.isConnected)fin(ta.value.trim())});
+}
 function cueEdit(btn){
   const sl=slotOf(btn.dataset.s),ex=S.draft.entries[sl.id].ex;
   const inp=document.createElement('input');inp.className='cuein';inp.value=cueOf(ex,sl);inp.setAttribute('aria-label','Cue for '+ex);
@@ -781,6 +803,7 @@ document.addEventListener('click',e=>{
   else if(a=='pick')pick(b.dataset.s,b.dataset.o);
   else if(a=='addopt'){const v=$('#newopt').value.trim();if(!v)return;const l=S.custom[b.dataset.s]=S.custom[b.dataset.s]||[];if(!optsOf(slotOf(b.dataset.s)).includes(v))l.push(v);pick(b.dataset.s,v)}
   else if(a=='cue')cueEdit(b);
+  else if(a=='note')noteEdit(b);
   else if(a=='pc')pcOpen(b.dataset.s);
   else if(a=='themes')themeSheet();
   else if(a=='theme'){S.theme=b.dataset.t;save();applyTheme(S.theme);themeSheet();render()}
